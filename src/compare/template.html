@@ -1,0 +1,145 @@
+<title>Manifold vs three-bvh-csg</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one shared camera over two side-by-side workspaces (today's engine left, Manifold right),
+   each with a slicer's verdict under it, then a table of every test design. CADEMY render style. */
+:root {
+  --bg: #f4f6f3; --surface: #ffffff; --surface-2: #f8faf7; --ink: #18211c; --ink-2: #46524b; --muted: #66726b;
+  --line: #e1e6e0; --line-2: #cdd5ce; --accent: #1f7a4d; --accent-dim: rgba(31, 122, 77, 0.1);
+  --ok: #1a7346; --ok-dim: rgba(26, 115, 70, 0.1); --bad: #b3261e; --bad-dim: rgba(179, 38, 30, 0.08);
+  --ws-bg-top: #ffffff; --ws-bg-bottom: #f2efe8; --ws-edge: #23262b; --gap: #e0201b; --wire: #1b2330; --is-dark: 0;
+  --font: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace; --r: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) {
+  --bg: #0d1411; --surface: #121c17; --surface-2: #0f1814; --ink: #e6eee9; --ink-2: #b4c3ba; --muted: #8b9b91;
+  --line: #1f2b25; --line-2: #2c3a33; --accent: #6fcf97; --accent-dim: rgba(111, 207, 151, 0.12);
+  --ok: #6fcf97; --ok-dim: rgba(111, 207, 151, 0.12); --bad: #f28b82; --bad-dim: rgba(242, 139, 130, 0.12);
+  --ws-bg-top: #17273d; --ws-bg-bottom: #0c1521; --ws-edge: #0a111b; --gap: #ff5a4f; --wire: #c9d6e6; --is-dark: 1; color-scheme: dark } }
+:root[data-theme='dark'] {
+  --bg: #0d1411; --surface: #121c17; --surface-2: #0f1814; --ink: #e6eee9; --ink-2: #b4c3ba; --muted: #8b9b91;
+  --line: #1f2b25; --line-2: #2c3a33; --accent: #6fcf97; --accent-dim: rgba(111, 207, 151, 0.12);
+  --ok: #6fcf97; --ok-dim: rgba(111, 207, 151, 0.12); --bad: #f28b82; --bad-dim: rgba(242, 139, 130, 0.12);
+  --ws-bg-top: #17273d; --ws-bg-bottom: #0c1521; --ws-edge: #0a111b; --gap: #ff5a4f; --wire: #c9d6e6; --is-dark: 1; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+h1 { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }
+.sub { margin: 2px 0 0; color: var(--muted); max-width: 70ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+#designs { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 5px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.chip[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-dim); color: var(--ink); font-weight: 600; }
+.toggles { display: flex; gap: 14px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.toggles label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.toggles input { accent-color: var(--accent); }
+.btn { padding: 4px 10px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface); font-size: 13px; cursor: pointer; }
+
+.stage { position: relative; height: min(56vh, 520px); min-height: 300px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.grid2 { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.bg { z-index: 0; background: var(--line); }
+.bg > div { background: linear-gradient(var(--ws-bg-top), var(--ws-bg-bottom)); }
+#views canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; display: block; }
+.labels { z-index: 2; pointer-events: none; }
+.pane { position: relative; }
+.tag { position: absolute; top: 10px; left: 12px; display: grid; gap: 1px; padding: 6px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
+.tag b { font-size: 13.5px; }
+.tag span { font-size: 11.5px; color: var(--muted); }
+[hidden] { display: none !important; }
+#loading { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: var(--surface); color: var(--muted); }
+
+.statsrow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stats { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; min-width: 0; }
+.verdict { font-weight: 600; padding: 6px 10px; border-radius: var(--r); font-size: 13.5px; }
+.verdict.ok { color: var(--ok); background: var(--ok-dim); }
+.verdict.bad { color: var(--bad); background: var(--bad-dim); }
+dl { margin: 0; display: grid; gap: 4px; }
+dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+dt { color: var(--ink-2); }
+dd { margin: 0; font-family: var(--mono); font-size: 13px; }
+dl > .win dd { color: var(--ok); font-weight: 600; }
+dl > .lose dd { color: var(--bad); }
+.err { color: var(--bad); margin: 0; }
+#note { margin: 0; color: var(--ink-2); }
+.legend { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12.5px; }
+.legend i { width: 18px; height: 3px; background: var(--gap); border-radius: 2px; }
+
+h2 { margin: 10px 0 0; font-size: 16px; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+thead tr:first-child th { text-align: center; }
+td.num { text-align: right; font-family: var(--mono); }
+td.ok { color: var(--ok); } td.bad { color: var(--bad); font-weight: 600; }
+.link { border: 0; background: none; padding: 0; color: var(--ink); font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.diff { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; max-width: 80ch; color: var(--ink-2); }
+.diff b { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .stage { height: 78vh; }
+  .grid2, .statsrow { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Manifold vs three-bvh-csg</h1>
+    <p class="sub">The same BOARDEMY designs grouped by both engines, live in your browser. Left is the engine the app uses today; right is Manifold. Red lines are gaps or tangles in the surface that a 3D-printer slicer would have to repair.</p>
+  </header>
+
+  <div class="bar">
+    <div id="designs" role="group" aria-label="Test design"></div>
+    <div class="toggles">
+      <label><input type="checkbox" id="gaps" checked> Show gaps</label>
+      <label><input type="checkbox" id="tris"> Show triangles</label>
+      <button class="btn" id="refit" type="button">Reset view</button>
+    </div>
+  </div>
+
+  <div class="stage" id="views">
+    <div class="grid2 bg" aria-hidden="true"><div></div><div></div></div>
+    <div class="grid2 labels">
+      <section class="pane" id="pane-bvh"><div class="tag"><b>three-bvh-csg</b><span>used in BOARDEMY today</span></div></section>
+      <section class="pane" id="pane-manifold"><div class="tag"><b>Manifold</b><span>manifold-3d 3.5.3</span></div></section>
+    </div>
+    <div id="loading">Loading Manifold…</div>
+  </div>
+
+  <div class="bar">
+    <p id="note"></p>
+    <span class="legend"><i></i> gap or tangled edge · drag to turn, scroll to zoom</span>
+  </div>
+
+  <div class="statsrow">
+    <div class="stats" id="stats-bvh" aria-label="three-bvh-csg results"></div>
+    <div class="stats" id="stats-manifold" aria-label="Manifold results"></div>
+  </div>
+
+  <h2>Every test design</h2>
+  <div class="tablewrap">
+    <table id="summary">
+      <thead>
+        <tr><th></th><th colspan="3">three-bvh-csg</th><th colspan="3">Manifold</th></tr>
+        <tr><th>Design</th><th>ms</th><th>Bad edges</th><th>Triangles</th><th>ms</th><th>Bad edges</th><th>Triangles</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2>What is different</h2>
+  <ul class="diff">
+    <li><b>Watertight by design.</b> Manifold only ever produces closed solids, so the result goes straight to a slicer. three-bvh-csg leaves gaps where faces were cut, and BOARDEMY repairs them at export time.</li>
+    <li><b>Shapes are built the Manifold way.</b> Cubes, cylinders and spheres come from Manifold itself; the star, heart, roof, wedge and text are 2D outlines extruded into solids; the ring and tube are outlines spun around. Each is closed from the start.</li>
+    <li><b>Faster on detailed shapes.</b> Text on a plate and shapes with many holes group in a few milliseconds instead of hundreds.</li>
+    <li><b>Fewer triangles</b> for the same shape, so smaller files.</li>
+    <li><b>Costs:</b> a 0.5 MB WebAssembly file, an async start-up, and memory you free by hand (each solid has a <code>delete()</code>). Spheres look slightly different because Manifold builds them from a refined octahedron.</li>
+  </ul>
+</div>
+
+<script>/*__BUNDLE__*/</script>

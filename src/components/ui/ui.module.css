@@ -1,0 +1,393 @@
+/* Buttons. Three levels:
+   primary   filled with the theme's action colour (blue in dark, gold in light): the one main action;
+   default   quiet outline: secondary actions;
+   ghost     text only: tertiary actions (cancel, close, peek). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-h);
+  max-width: 100%;
+  padding: 8px 16px;
+  border-radius: 2px;
+  border: 1px solid var(--line-3);
+  background: transparent;
+  color: var(--text);
+  font: 600 14px/1.25 var(--font-sans);
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out);
+}
+.btn:hover {
+  background: var(--bg-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+}
+.ghost:hover {
+  background: var(--bg-2);
+  color: var(--text);
+}
+.danger {
+  --drafted-mark: var(--bad-line);
+  background: transparent;
+  border-color: var(--bad-line);
+  color: var(--bad);
+}
+.danger:hover {
+  background: var(--bad-dim);
+  color: var(--bad);
+}
+.sm {
+  min-height: var(--control-h-sm);
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.block {
+  width: 100%;
+}
+
+/* Panel: a card one step lighter than the page. */
+.panel {
+  background: var(--surface);
+  border: var(--box-w) solid var(--box-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  min-width: 0;
+}
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 0;
+}
+.panelTitle {
+  font: 600 15px/1.3 var(--font-sans);
+  color: var(--text);
+}
+.panelMeta {
+  font: 500 13px/1.3 var(--font-sans);
+  color: var(--text-3);
+}
+.panelBody {
+  padding: 14px 18px 18px;
+}
+.panelFlush {
+  padding: 8px 0 4px;
+}
+.accentPanel {
+  border-color: var(--hi-line);
+}
+
+/* Tags: small labels. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  font: 500 12.5px/1 var(--font-sans);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tagAccent {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+.tagAmber {
+  border-color: var(--hi-line);
+  background: var(--hi-dim);
+  color: var(--hi);
+}
+.tagOk {
+  border-color: var(--ok-line);
+  color: var(--ok);
+}
+.tagBad {
+  border-color: var(--bad-line);
+  color: var(--bad);
+}
+
+/* Difficulty gauge: ten small bars */
+.gauge {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.gauge i {
+  display: block;
+  width: 4px;
+  border-radius: 1px;
+  background: var(--line-3);
+}
+.gauge i.on {
+  background: var(--text-2);
+}
+
+/* Progress: a rounded bar with the percentage beside it */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.track {
+  flex: 1;
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.4s var(--ease-out);
+}
+.fill.done {
+  background: var(--ok);
+}
+.pct {
+  font: 500 12.5px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  min-width: 3.2em;
+  text-align: right;
+}
+
+/* Skill state badges */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13px/1 var(--font-sans);
+  white-space: nowrap;
+}
+.stateDot {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.s-locked {
+  color: var(--text-3);
+}
+.s-locked .stateDot {
+  border-style: dashed;
+}
+.s-learning {
+  color: var(--text-2);
+}
+.s-practicing {
+  color: var(--text);
+}
+.s-practicing .stateDot {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.s-competent {
+  color: var(--accent-text);
+}
+.s-competent .stateDot {
+  background: currentColor;
+}
+.s-advanced {
+  color: var(--hi);
+}
+.s-advanced .stateDot {
+  background: currentColor;
+}
+.s-mastered {
+  color: var(--ok);
+}
+.s-mastered .stateDot {
+  background: currentColor;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3px currentColor;
+}
+
+/* Empty / error states. Inside a card the card already frames it, so no second border. */
+.empty {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--radius-lg);
+  color: var(--text-2);
+}
+.panel .empty {
+  border: 0;
+  padding: 2px 0;
+}
+.empty svg {
+  flex: none;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.empty strong {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.alert {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--bad-line);
+  background: var(--bad-dim);
+  color: var(--text);
+}
+.alertOk {
+  border-color: var(--ok-line);
+  background: var(--ok-dim);
+}
+.alertInfo {
+  border-color: var(--line-2);
+  background: var(--bg-2);
+}
+
+/* Fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fieldLabel {
+  font-weight: 600;
+  font-size: 14px;
+}
+.fieldHint {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.fieldError {
+  font-size: 13px;
+  color: var(--bad);
+}
+
+/* Segmented control */
+.segmented {
+  display: inline-flex;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line-3);
+  border-radius: 2px;
+  background: var(--bg-inset);
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.segmented button {
+  min-height: 34px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 14px;
+  cursor: pointer;
+  color: var(--text-2);
+  font-weight: 500;
+  font-size: 14px;
+}
+.segmented button + button {
+  border-left: 1px solid var(--line-2);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px color-mix(in srgb, var(--on-accent) 30%, transparent);
+}
+.segmented button:hover {
+  color: var(--text);
+  background: var(--bg-2);
+}
+.segmented button[aria-pressed='true']:hover {
+  color: var(--on-accent);
+  background: var(--accent-strong);
+}
+
+/* Stat line: label + value, used sparingly */
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+.kv dt {
+  color: var(--text-2);
+}
+.kv dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* "Why?" — a short reason for something that may look odd, opened on request. */
+.why > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-2);
+  font: 500 13px/1.4 var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 3px;
+}
+.why > summary::-webkit-details-marker {
+  display: none;
+}
+.why > summary:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+.why[open] > summary {
+  color: var(--text);
+}
+.whyBody {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 68ch;
+}

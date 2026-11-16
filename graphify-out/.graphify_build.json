@@ -1,0 +1,1 @@
+{"excludes": ["node_modules", "dist", ".next", "public", "*.html", "graphify-out"], "gitignore": true}

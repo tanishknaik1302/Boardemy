@@ -1,0 +1,178 @@
+/* A part being modelled, on a 3.2 s loop:
+   0–28 %  the sketch rectangle is traced in the dimension colour (under-defined, as in Onshape)
+   22–40 % the hole is drawn
+   38–52 % the dimension fades in
+   50 %    the sketch "becomes fully defined": the lines turn to ink
+   54–74 % the profile is extruded (back face and joining edges)
+   86–100% everything fades, and it starts again */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10vh 0 6vh;
+  color: var(--text-3);
+}
+.svg {
+  display: block;
+  overflow: visible;
+  animation: cycle 3.2s linear infinite;
+}
+.label {
+  font: 500 13px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+
+.sketch,
+.hole,
+.extrude path {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.sketch {
+  stroke: var(--dim);
+  stroke-dashoffset: 1;
+  animation:
+    trace 3.2s var(--ease-in-out) infinite,
+    define 3.2s steps(1, end) infinite;
+}
+.hole {
+  stroke: var(--dim);
+  stroke-dashoffset: 1;
+  animation:
+    traceHole 3.2s var(--ease-in-out) infinite,
+    define 3.2s steps(1, end) infinite;
+}
+.extrude path {
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+  stroke-dashoffset: 1;
+  animation: traceExtrude 3.2s var(--ease-in-out) infinite;
+}
+.dimension {
+  opacity: 0;
+  animation: dimIn 3.2s ease infinite;
+}
+.dimension path {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 0.9;
+}
+.dimension .arrow {
+  fill: var(--dim);
+  stroke: none;
+}
+.dimension text {
+  fill: var(--dim);
+  font: 500 9px/1 var(--font-mono);
+}
+
+@keyframes cycle {
+  0%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  28%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes traceHole {
+  0%,
+  22% {
+    stroke-dashoffset: 1;
+  }
+  40%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dimIn {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes define {
+  0% {
+    stroke: var(--dim);
+  }
+  50%,
+  100% {
+    stroke: var(--ink);
+  }
+}
+@keyframes traceExtrude {
+  0%,
+  54% {
+    stroke-dashoffset: 1;
+  }
+  74%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Busy-button version: a short segment running round a faint sketch rectangle. */
+.mini {
+  display: block;
+  flex: none;
+}
+.miniGuide {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  opacity: 0.3;
+}
+.miniTrace {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-dasharray: 0.32 0.68;
+  animation: run 1s linear infinite;
+}
+@keyframes run {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Reduced motion: the finished drawing, still. */
+@media (prefers-reduced-motion: reduce) {
+  .svg,
+  .sketch,
+  .hole,
+  .extrude path,
+  .dimension,
+  .miniTrace {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .sketch,
+  .hole {
+    stroke: var(--ink);
+  }
+  .miniTrace {
+    stroke-dasharray: none;
+  }
+}

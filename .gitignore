@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# Next.js / build output
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# env and secrets (never commit)
+.env*
+*.pem
+
+# logs and OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.vscode/
+.idea/
+
+# graphify cache (graph.json / GRAPH_REPORT.md stay tracked)
+graphify-out/cache/
+graphify-out/.cache/
+
+# dist/ and public/ are tracked on purpose: the artifact HTML is built there
+
+# machine-specific graphify files
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+
+# local Claude settings (launch.json is shared)
+.claude/settings.local.json
+# graphify backups made on update (dated folders)
+graphify-out/20*/
