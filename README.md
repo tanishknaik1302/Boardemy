@@ -33,3 +33,17 @@ src/components, src/lib, src/app/globals.css   UI kit and theme reused from CADE
 ```
 
 The simulator is a teaching model, not SPICE: it solves DC voltages with LEDs as a forward voltage plus a small resistance, and treats PWM as brightness scaled by duty cycle.
+
+---
+
+# SANDBOX (second project in this repo)
+
+A free 3D design sandbox for kids, built on BOARDEMY's 3D designer: drag shapes, or build designs with Google Blockly blocks, follow six step-by-step tutorials, and print the result. Light and dark mode.
+
+```bash
+npm run build:sandbox   # writes dist/sandbox.artifact.html and public/sandbox.html
+```
+
+Open <http://localhost:3100/sandbox.html> with the dev server running, or open `public/sandbox.html` straight in a browser.
+
+Its code lives in [`src/sandbox/`](src/sandbox/) and its own notes are in [`src/sandbox/README.md`](src/sandbox/README.md). It reuses the 3D editor in `src/shapes/` without changing it.

@@ -6,10 +6,10 @@
     "semantic_hash": "119e302f7f040bfcc1bf1d6e8c24ffdd"
   },
   "package.json": {
-    "mtime": 1794767045.627882,
-    "seen": 1794860225.5458426,
-    "ast_hash": "c67c31436dfb67ef2d65ff536fb2581b",
-    "semantic_hash": "c67c31436dfb67ef2d65ff536fb2581b"
+    "mtime": 1795932344.9409382,
+    "seen": 1795932614.6554904,
+    "ast_hash": "b3e3f294403ae68cb2f0804df6ba18cb",
+    "semantic_hash": ""
   },
   "scripts/build-3d.mjs": {
     "mtime": 1794860422.255068,
@@ -96,9 +96,9 @@
     "semantic_hash": "c9e335e12517533eea4e9a460095c7d9"
   },
   "src/lab3d/app.ts": {
-    "mtime": 1794862684.1400971,
-    "seen": 1794863561.111789,
-    "ast_hash": "7596965b5f7faa9833cb3bd25ef4703b",
+    "mtime": 1795931886.0345173,
+    "seen": 1795932263.5044339,
+    "ast_hash": "24c9740e1baf425236e1fe155a78bfba",
     "semantic_hash": ""
   },
   "src/lab3d/main.ts": {
@@ -222,21 +222,21 @@
     "semantic_hash": "c8191e9125b6015a29ecdb65996bd299"
   },
   "src/shapes/home.ts": {
-    "mtime": 1794862761.8830934,
-    "seen": 1794863561.111789,
-    "ast_hash": "dbe4d05e372cccce7ba811e34798e1ed",
+    "mtime": 1795931969.0714025,
+    "seen": 1795932263.5054579,
+    "ast_hash": "3b167c5140cca627fa547b705e4ea60f",
     "semantic_hash": ""
   },
   "src/shapes/lessons.ts": {
-    "mtime": 1794862709.5474393,
-    "seen": 1794863561.111789,
-    "ast_hash": "6ccb6b9e65e028f89f52fb8f8245bd4c",
+    "mtime": 1795931886.0335183,
+    "seen": 1795932263.5054579,
+    "ast_hash": "72fb751e9144924f5461f1d20c31dd0d",
     "semantic_hash": ""
   },
   "src/shapes/panels.ts": {
-    "mtime": 1794860393.2770586,
-    "seen": 1794863561.111789,
-    "ast_hash": "d477584d3afbc711f9dea19ddf389a97",
+    "mtime": 1795931933.8009646,
+    "seen": 1795932263.5054579,
+    "ast_hash": "7c186be73f8b90322bdb4332ba385a43",
     "semantic_hash": ""
   },
   "src/shapes/store.ts": {
@@ -246,10 +246,10 @@
     "semantic_hash": ""
   },
   "src/shapes/thumbs.ts": {
-    "mtime": 1794292289.474515,
-    "seen": 1794860225.5458426,
-    "ast_hash": "ecd57d380cf67564a64f3cdbe8ee0aa5",
-    "semantic_hash": "ecd57d380cf67564a64f3cdbe8ee0aa5"
+    "mtime": 1795931901.4262598,
+    "seen": 1795932263.5054579,
+    "ast_hash": "a0eef208d8457bf6db5ebb9d4c8203f9",
+    "semantic_hash": ""
   },
   "src/shapes/types.ts": {
     "mtime": 1794291628.3137467,
@@ -293,10 +293,40 @@
     "ast_hash": "f272df4acc24a3696b3bf854c76c22a7",
     "semantic_hash": ""
   },
+  "src/shapes/tutorials.ts": {
+    "mtime": 1795932181.435521,
+    "seen": 1795932263.5054579,
+    "ast_hash": "6a0016973498d5f06b622cb3026e001f",
+    "semantic_hash": ""
+  },
+  "scripts/build-sandbox.mjs": {
+    "mtime": 1795932414.1295638,
+    "seen": 1795932614.6554904,
+    "ast_hash": "8a5eda96fcd65bdd83b4d25bce1cb50a",
+    "semantic_hash": ""
+  },
+  "src/sandbox/blocks.ts": {
+    "mtime": 1795933634.5163374,
+    "seen": 1795933717.2325277,
+    "ast_hash": "5a1b644c46249446882f6151f862d20a",
+    "semantic_hash": ""
+  },
+  "src/sandbox/main.ts": {
+    "mtime": 1795933608.6726406,
+    "seen": 1795933717.2325277,
+    "ast_hash": "e741470d4891646809182cc11a9ec73d",
+    "semantic_hash": ""
+  },
+  "src/sandbox/tutorials.ts": {
+    "mtime": 1795933566.3439336,
+    "seen": 1795933717.2325277,
+    "ast_hash": "1e1165a12d3bc5f465f0943d1525f8cc",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1794767045.645757,
-    "seen": 1794863561.111789,
-    "ast_hash": "7528fecef921132b39d23db0bc18c9d2",
+    "mtime": 1795932345.002664,
+    "seen": 1795932614.6554904,
+    "ast_hash": "56cc0aa98b6916945dd26aa3ac19a3b8",
     "semantic_hash": ""
   }
 }

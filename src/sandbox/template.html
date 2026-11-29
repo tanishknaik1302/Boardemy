@@ -1,0 +1,72 @@
+<!--__SHAPES_HEAD__-->
+<style>
+/* SANDBOX: the BOARDEMY 3D designer on its own, plus a Blocks panel (Google Blockly) beside the stage.
+   One white-and-blue look (main.ts puts .sb on <html>), with bigger type and buttons so it is easy to read.
+   `:root.sb` comes after the shared CSS and outweighs its dark-mode blocks, so the page stays white and blue. */
+:root.sb {
+  color-scheme: light;
+  --bg: #eef4fc; --surface: #ffffff; --surface-2: #f5f9ff; --inset: #ffffff;
+  --ink: #0f2240; --ink-2: #284468; --muted: #556c8c; --line: #d6e3f5; --line-2: #a9c2e6;
+  --accent: #1a6ae0; --accent-ink: #ffffff; --accent-text: #1456b8; --accent-dim: rgba(26, 106, 224, 0.12);
+  --copper: #1456b8; --ok: #1a7f4b; --warn: #9a6700; --bad: #c0261c; --bad-dim: rgba(192, 38, 28, 0.08);
+  --ws-bg-top: #ffffff; --ws-bg-bottom: #e4eefb; --ws-plane: #3a78c4; --ws-edge: #1c2a3d; --is-dark: 0;
+  --wp-fill: #dbe9fb; --wp-line: #2f6fc4; --sel: #1a6ae0;
+}
+/* Dark: the same blues on deep navy. Follows the computer unless the ☾/☀ button picked one (data-theme). */
+@media (prefers-color-scheme: dark) {
+  :root.sb:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0a1424; --surface: #101f35; --surface-2: #0e1b2f; --inset: #0b172a;
+    --ink: #eaf2ff; --ink-2: #bccce6; --muted: #8ea4c6; --line: #1d3253; --line-2: #2f4d78;
+    --accent: #4d97ff; --accent-ink: #061021; --accent-text: #93c0ff; --accent-dim: rgba(77, 151, 255, 0.18);
+    --copper: #93c0ff; --ok: #5fd39a; --warn: #f2c14e; --bad: #ff8a80; --bad-dim: rgba(255, 138, 128, 0.12);
+    --ws-bg-top: #16304f; --ws-bg-bottom: #091322; --ws-plane: #8fb8f2; --ws-edge: #050b14; --is-dark: 1;
+    --wp-fill: #16304e; --wp-line: #5d93d6; --sel: #6aaeff;
+  }
+}
+:root.sb[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a1424; --surface: #101f35; --surface-2: #0e1b2f; --inset: #0b172a;
+  --ink: #eaf2ff; --ink-2: #bccce6; --muted: #8ea4c6; --line: #1d3253; --line-2: #2f4d78;
+  --accent: #4d97ff; --accent-ink: #061021; --accent-text: #93c0ff; --accent-dim: rgba(77, 151, 255, 0.18);
+  --copper: #93c0ff; --ok: #5fd39a; --warn: #f2c14e; --bad: #ff8a80; --bad-dim: rgba(255, 138, 128, 0.12);
+  --ws-bg-top: #16304f; --ws-bg-bottom: #091322; --ws-plane: #8fb8f2; --ws-edge: #050b14; --is-dark: 1;
+  --wp-fill: #16304e; --wp-line: #5d93d6; --sel: #6aaeff;
+}
+.sb body { background: var(--bg); color: var(--ink); }
+.sb body { font-size: 15px; }
+.sb .s-top { gap: 8px 12px; padding: 10px 16px; border-bottom: 2px solid var(--line); }
+.sb .tool { height: 36px; padding: 0 11px; font-size: 14.5px; font-weight: 500; color: var(--ink); }
+.sb .tool:disabled { color: var(--muted); opacity: 0.55; }
+.sb .btn { padding: 7px 14px; font-size: 14.5px; font-weight: 600; border-width: 2px; color: var(--accent-text); }
+.sb .btn.primary { color: var(--accent-ink); }
+.sb .btn.small { padding: 5px 10px; font-size: 13.5px; }
+.sb .s-top .sel, .sb .sb-bar select { padding: 7px 8px; font-size: 14px; border: 2px solid var(--line-2); border-radius: var(--r); background: var(--surface); color: var(--ink); }
+.sb .tile { font-size: 13px; color: var(--ink); border-width: 2px; }
+.sb .s-library .h, .sb .insp-sec .h { font-size: 12.5px; color: var(--accent-text); }
+.sb .steps li { font-size: 14.5px; }
+.sb .hud { color: var(--ink-2); font-size: 13px; }
+.sb-brand { font-weight: 800; font-size: 17px; letter-spacing: 0.08em; color: var(--accent-ink); background: var(--accent); padding: 4px 10px; border-radius: var(--r); }
+.sb-seg { display: inline-flex; border: 2px solid var(--accent); border-radius: var(--r); overflow: hidden; }
+.sb-seg button { padding: 7px 16px; border: 0; background: var(--surface); color: var(--accent-text); font-weight: 700; font-size: 14.5px; }
+.sb-seg button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+.s-body.blocks-on { grid-template-columns: minmax(0, 1fr) min(560px, 46vw); }
+.s-body.blocks-on #s-library { display: none; }
+.s-body:not(.blocks-on) #sb-blocks { display: none; }
+#sb-blocks { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-left: 1px solid var(--line); background: var(--surface); }
+.sb-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.sb-bar .hint { margin: 0; font-size: 13.5px; color: var(--ink-2); flex: 1 1 160px; }
+.sb-bar .check { font-size: 14px; color: var(--ink); }
+.sb-bar input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent); }
+#sb-ws .blocklyToolboxCategoryLabel, #sb-ws .blocklyTreeLabel { font: 600 15px var(--font); color: var(--ink); }
+#sb-ws .blocklyToolboxCategory, #sb-ws .blocklyTreeRow { padding: 4px 6px; height: auto; }
+#sb-ws { position: relative; min-height: 0; }
+#sb-ws .injectionDiv { position: absolute; inset: 0; }
+@media (max-width: 900px) {
+  .s-body.blocks-on #sb-blocks { height: 70vh; border-left: 0; border-top: 1px solid var(--line); margin-top: 10px; }
+}
+</style>
+
+<!--__SHAPES_SCREEN__-->
+
+<script>/*__BUNDLE__*/</script>
