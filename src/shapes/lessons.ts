@@ -1,6 +1,7 @@
 /** Guided lessons. Each step is checked automatically against the current design. */
 import { bounds, flatten } from './geometry';
 import { KEY_BOARD, kv } from './store';
+import { TUTORIALS } from './tutorials';
 import { DEFAULT_COLOR, type Lesson, type Shape, type ShapeDoc } from './types';
 
 const all = (doc: ShapeDoc) => flatten(doc.shapes);
@@ -196,7 +197,7 @@ export class LessonRunner {
   private finishedFired = false;
 
   start(id: string): void {
-    this.current = LESSONS.find((l) => l.id === id) ?? null;
+    this.current = LESSONS.find((l) => l.id === id) ?? TUTORIALS.find((t) => t.id === id) ?? null;
     this.finishedFired = false;
   }
 

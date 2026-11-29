@@ -70,3 +70,71 @@ export function renderTileThumbs(items: TileSpec[], px = 112): Record<string, st
   }
   return out;
 }
+
+const designThumbs = new Map<string, string>();
+
+/**
+ * A picture of a whole design (its top-level shapes, with their colours), for the tutorial cards.
+ * Cached by `key`. Returns '' when there is no WebGL.
+ */
+export function renderDesignThumb(key: string, shapes: Shape[], w = 320, h = 220): string {
+  const hit = designThumbs.get(`${key}|${w}|${h}|${css('--is-dark')}`);
+  if (hit) return hit;
+  let renderer: THREE.WebGLRenderer | null = null;
+  let url = '';
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(w, h, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
+    const dark = css('--is-dark') === '1';
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(dark ? '#c9d4e3' : '#ffffff', dark ? '#2a3038' : '#b9b4aa', dark ? 1.15 : 1.35), new THREE.AmbientLight(0xffffff, dark ? 0.35 : 0.45));
+    const light = new THREE.DirectionalLight(0xffffff, dark ? 1.5 : 1.25);
+    scene.add(light, light.target);
+    const edge = css('--ws-edge') || '#23262b';
+    const mats: THREE.Material[] = [];
+    const matOf = (color: string) => {
+      const m = new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      mats.push(m);
+      return m;
+    };
+    const root = new THREE.Group();
+    for (const s of shapes) {
+      if (s.hole) continue;
+      const material = s.kind === 'group' && s.multicolor && s.params.colors?.length ? s.params.colors.map(matOf) : matOf(s.color);
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(unitGeometry(s), material));
+      g.matrixAutoUpdate = false;
+      g.matrix.copy(worldMatrix(s));
+      outline(g, edge);
+      root.add(g);
+    }
+    scene.add(root);
+    root.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(root);
+    const c = bb.getCenter(new THREE.Vector3());
+    const r = bb.getSize(new THREE.Vector3()).length() / 2;
+    const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 5000);
+    const dir = new THREE.Vector3(0.75, 0.55, 1).normalize();
+    cam.position.copy(c).addScaledVector(dir, (r / Math.sin((cam.fov * Math.PI) / 360)) * 1.05);
+    cam.lookAt(c);
+    light.position.copy(cam.position);
+    light.target.position.copy(c);
+    renderer.render(scene, cam);
+    url = renderer.domElement.toDataURL('image/png');
+    root.traverse((o) => {
+      const l = o as THREE.LineSegments;
+      if (l.isLineSegments) l.geometry.dispose();
+    });
+    mats.forEach((m) => m.dispose());
+    designThumbs.set(`${key}|${w}|${h}|${css('--is-dark')}`, url);
+  } catch {
+    /* no WebGL: the card shows its drawing instead */
+  } finally {
+    renderer?.dispose();
+    renderer?.forceContextLoss();
+  }
+  return url;
+}

@@ -3,6 +3,11 @@ import { $, h } from './dialogs';
 import { LESSONS } from './lessons';
 import { COURSE, LEVELS } from '../lab/curriculum';
 import { KEY_CIRCUIT_DONE, KEY_DONE, deleteDoc, kv, listDocs } from './store';
+import { renderDesignThumb } from './thumbs';
+import { TUTORIALS } from './tutorials';
+
+/** Which Home tab is open: Lessons or Tutorials. */
+const KEY_TAB = 'boardemy3d-home:tab';
 
 export interface CircuitInfo { id: string; name: string; updated: number }
 export interface StarterInfo { slug: string; title: string; level: string; summary: string }
@@ -190,13 +195,65 @@ export function mountHome(nav: HomeNav): { render(): void } {
           createCard('New 3D design', 'Snap shapes together and print them.', svg(ART_3D), 'c3d', () => nav.newDesign()),
           createCard('New circuit', 'Wire up lights and code for an Arduino.', svg(ART_CIRCUIT), 'cc', () => nav.newCircuit()),
         ),
-        h('section', {}, h('h2', { class: 'sec' }, 'Learn 3D design'), h('p', { class: 'hint' }, 'Short guided lessons. Each step ticks off by itself when you get it right.'), h('div', { class: 'lessons' }, ...lessonCards)),
-        h('section', {}, h('h2', { class: 'sec' }, 'Learn circuits, Arduino and PCBs'), h('p', { class: 'hint' }, 'A course in three levels. Each lesson adds one new part, explains why it works and ticks off every step by itself.'), ...courseLevels),
-        h('section', {}, h('h2', { class: 'sec' }, 'Example circuits'), h('p', { class: 'hint' }, 'Ready-made projects to open, run and change.'), h('div', { class: 'starters' }, ...starters)),
+        tabBar(),
+        ...(tab === 'tutorials'
+          ? [h('section', { id: 'home-panel', role: 'tabpanel', 'aria-labelledby': 'tab-tutorials' }, h('h2', { class: 'sec' }, 'Tutorials'), h('p', { class: 'hint' }, 'Bigger builds, a step up from the lessons. Build each design in the 3D space step by step: every step ticks off by itself, and "Show me this step" builds it for you if you get stuck.'), h('div', { class: 'tutorials' }, ...tutorialCards(done)))]
+          : [
+              h('section', { id: 'home-panel', role: 'tabpanel', 'aria-labelledby': 'tab-lessons' }, h('h2', { class: 'sec' }, 'Learn 3D design'), h('p', { class: 'hint' }, 'Short guided lessons. Each step ticks off by itself when you get it right.'), h('div', { class: 'lessons' }, ...lessonCards)),
+              h('section', {}, h('h2', { class: 'sec' }, 'Learn circuits, Arduino and PCBs'), h('p', { class: 'hint' }, 'A course in three levels. Each lesson adds one new part, explains why it works and ticks off every step by itself.'), ...courseLevels),
+              h('section', {}, h('h2', { class: 'sec' }, 'Example circuits'), h('p', { class: 'hint' }, 'Ready-made projects to open, run and change.'), h('div', { class: 'starters' }, ...starters)),
+            ]),
         h('section', {}, h('h2', { class: 'sec' }, 'Your 3D designs'), designArea),
         h('section', {}, h('h2', { class: 'sec' }, 'Your circuits'), circuitArea),
       ),
     );
+  }
+
+  /* ── Lessons | Tutorials tabs ── */
+  let tab: 'lessons' | 'tutorials' = kv.get<string>(KEY_TAB, 'lessons') === 'tutorials' ? 'tutorials' : 'lessons';
+
+  function tabBar(): HTMLElement {
+    const make = (id: typeof tab, label: string, count: string) => {
+      const b = h('button', { class: 'home-tab', type: 'button', role: 'tab', id: `tab-${id}`, 'aria-selected': String(tab === id), 'aria-controls': 'home-panel', tabindex: tab === id ? '0' : '-1' }, label, h('small', {}, count));
+      b.addEventListener('click', () => {
+        if (tab === id) return;
+        tab = id;
+        kv.set(KEY_TAB, id);
+        render();
+        root.querySelector<HTMLElement>(`#tab-${id}`)?.focus();
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        (root.querySelector<HTMLElement>(`#tab-${id === 'lessons' ? 'tutorials' : 'lessons'}`) as HTMLButtonElement | null)?.click();
+      });
+      return b;
+    };
+    return h('div', { class: 'home-tabs', role: 'tablist', 'aria-label': 'Learn' }, make('lessons', 'Lessons', `${LESSONS.length - 1 + COURSE.length}`), make('tutorials', 'Tutorials', `${TUTORIALS.length}`));
+  }
+
+  function tutorialCards(done: Set<string>): HTMLElement[] {
+    return TUTORIALS.map((t) => {
+      const stages = t.stages();
+      const pic = renderDesignThumb(t.id, stages[stages.length - 1] ?? [], 360, 220);
+      const isDone = done.has(t.id);
+      const b = h(
+        'button',
+        { class: `tutorial${isDone ? ' is-done' : ''}`, type: 'button', 'aria-label': `Start the ${t.title} tutorial` },
+        h('span', { class: 'tutorial-pic' }, pic ? h('img', { src: pic, alt: '', width: '360', height: '220' }) : svg(ART_3D, 'ph')),
+        h(
+          'span',
+          { class: 'tutorial-body' },
+          h('span', { class: 'tag' }, isDone ? 'Done · build it again?' : `${t.level} · ${t.steps.length} steps · about ${t.minutes} min`),
+          h('b', {}, t.title),
+          h('span', { class: 'blurb' }, t.blurb),
+          h('span', { class: 'skills' }, ...t.skills.map((s) => h('span', { class: 'skill' }, s))),
+          h('span', { class: 'go' }, isDone ? 'Build it again' : 'Start building', html(ARROW)),
+        ),
+      );
+      b.addEventListener('click', () => nav.startLesson(t.id));
+      return b;
+    });
   }
 
   render();

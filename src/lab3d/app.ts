@@ -9,6 +9,7 @@ import { confirmDialog, toast } from '../shapes/dialogs';
 import { createEditor } from '../shapes/editor';
 import { mountHome } from '../shapes/home';
 import { LessonRunner, LESSONS } from '../shapes/lessons';
+import { TUTORIALS } from '../shapes/tutorials';
 import { shapeEngineSettled, shapeEngineState, startShapeEngine } from '../shapes/engine';
 import { mountPanels, type PanelsApi } from '../shapes/panels';
 import { KEY_BOARD, KEY_CIRCUIT_DONE, kv, listDocs, loadDoc, newDoc } from '../shapes/store';
@@ -86,7 +87,7 @@ function show(to: Screen, arg: GoArg) {
   } else if (to === 'shapes') {
     let doc = arg.designId ? loadDoc(arg.designId) : null;
     if (!doc) {
-      const lesson = LESSONS.find((l) => l.id === arg.lesson);
+      const lesson = LESSONS.find((l) => l.id === arg.lesson) ?? TUTORIALS.find((t) => t.id === arg.lesson);
       doc = newDoc(lesson ? lesson.title : `Design ${listDocs().length + 1}`);
     }
     try {

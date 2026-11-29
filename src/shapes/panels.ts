@@ -10,8 +10,9 @@ import { BEDS, exportForPrint, printParts, printReport, stlAscii, type PrintForm
 const KEY_PRINT = 'boardemy3d-shapes:print';
 import { textAspect } from './geometry';
 import { LESSONS, type LessonRunner } from './lessons';
+import { isTutorial } from './tutorials';
 import { KEY_DONE, kv } from './store';
-import { renderTileThumbs, type TileSpec } from './thumbs';
+import { renderDesignThumb, renderTileThumbs, type TileSpec } from './thumbs';
 import { KIND_LABEL, PALETTE, type Shape, type ShapeKind } from './types';
 
 export interface PanelUi {
@@ -474,6 +475,17 @@ export function mountPanels(ed: Editor, lessons: LessonRunner, ui: PanelUi): Pan
         });
         li.append(more);
         if (hintOpen) li.append(h('div', { class: 'hintbox' }, s.hint));
+        if (isTutorial(l)) {
+          const show = h('button', { class: 'link', type: 'button' }, 'Show me this step');
+          show.addEventListener('click', () => {
+            const stage = l.stages()[i];
+            if (!stage) return;
+            ed.commit({ ...ed.doc, shapes: stage });
+            ed.select([]);
+            ui.toast(`Built up to step ${i + 1}. Press Undo (Ctrl+Z) to get your own version back.`);
+          });
+          li.append(show);
+        }
       }
       list.append(li);
     });
@@ -482,9 +494,15 @@ export function mountPanels(ed: Editor, lessons: LessonRunner, ui: PanelUi): Pan
       lessons.stop();
       refreshLesson();
     });
-    const head = h('div', { class: 'lesson-head' }, h('div', {}, h('span', { class: 'tag' }, 'Lesson'), h('h2', {}, l.title)), close);
+    const head = h('div', { class: 'lesson-head' }, h('div', {}, h('span', { class: 'tag' }, isTutorial(l) ? `Tutorial · ${l.level}` : 'Lesson'), h('h2', {}, l.title)), close);
+    const goal: HTMLElement[] = [];
+    if (isTutorial(l)) {
+      const stages = l.stages();
+      const pic = renderDesignThumb(l.id, stages[stages.length - 1] ?? [], 300, 170);
+      if (pic) goal.push(h('figure', { class: 'goal' }, h('img', { src: pic, alt: `The finished ${l.title.toLowerCase()}`, width: '300', height: '170' }), h('figcaption', {}, 'What you are building')));
+    }
     const prog = h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(l.steps.length), 'aria-valuenow': String(st.doneFlags.filter(Boolean).length) }, h('i', { style: `width:${(st.doneFlags.filter(Boolean).length / l.steps.length) * 100}%` }));
-    card.replaceChildren(head, prog, list);
+    card.replaceChildren(head, ...goal, prog, list);
     card.classList.toggle('finished', st.finished);
   }
 
