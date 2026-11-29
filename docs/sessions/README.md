@@ -1,7 +1,8 @@
 # Claude Code sessions
 
-Readable records of the Claude Code sessions used to build this repo: what was asked, what was built and checked, and the decisions along the way. They are cleaned up from the raw session logs, with personal details and raw tool output removed.
+How this repo was built with Claude Code.
 
-| Session | Dates | What it covers |
-|---|---|---|
-| [Building SANDBOX](2026-11-sandbox.md) | 28–29 Nov 2026 | The SANDBOX app: Blockly blocks, 9 example designs, 4 new tutorials, light and dark mode, GitHub setup |
+| Page | What it is |
+|---|---|
+| [My prompts](my-prompts.md) | Every prompt I typed to build BOARDEMY and SANDBOX, in order, as typed (9–29 Nov 2026) |
+| [Building SANDBOX](2026-11-sandbox.md) | A readable summary of the SANDBOX session: what was built and checked, and the decisions made |
