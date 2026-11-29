@@ -47,3 +47,9 @@ npm run build:sandbox   # writes dist/sandbox.artifact.html and public/sandbox.h
 Open <http://localhost:3100/sandbox.html> with the dev server running, or open `public/sandbox.html` straight in a browser.
 
 Its code lives in [`src/sandbox/`](src/sandbox/) and its own notes are in [`src/sandbox/README.md`](src/sandbox/README.md). It reuses the 3D editor in `src/shapes/` without changing it.
+
+---
+
+## How this was built
+
+Readable records of the Claude Code sessions used to build this repo are in [`docs/sessions/`](docs/sessions/).
