@@ -38,3 +38,6 @@ graphify-out/.graphify_root
 .claude/settings.local.json
 # graphify backups made on update (dated folders)
 graphify-out/20*/
+
+# graphify machine state (holds local folder paths)
+graphify-out/.graphify_build_state.json
