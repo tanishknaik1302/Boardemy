@@ -5,6 +5,7 @@
  */
 import { bounds, flatten, makeGroup } from '../shapes/geometry';
 import type { Tutorial } from '../shapes/tutorials';
+import { assemble } from './examples';
 import type { Shape, ShapeDoc, ShapeKind } from '../shapes/types';
 
 /* ───────── helpers ───────── */
@@ -276,4 +277,363 @@ const MUG: Tutorial = {
   },
 };
 
-export const SANDBOX_TUTORIALS: Tutorial[] = [SNOWMAN, ROBOT, TABLE, MUG];
+/* ───────── car on a racetrack (then Simulate) ───────── */
+const isWheel = (s: Shape) => (s.kind === 'cylinder' || s.kind === 'torus' || s.kind === 'tube') && !s.hole && turned90(s);
+/** The chassis: a flat solid box, longer than it is thick, lifted off the ground for the wheels. */
+const chassis = (d: ShapeDoc) => of(d, 'box').filter((b) => b.size.y <= 12 && Math.max(b.size.x, b.size.z) >= 50 && Math.min(b.size.x, b.size.z) >= 25 && box(b).y0 >= 3).sort((a, b) => b.size.x * b.size.z - a.size.x * a.size.z)[0];
+/** Wheels touching the chassis. */
+const wheelsOn = (d: ShapeDoc, c: Shape) => of(d, ['cylinder', 'torus', 'tube']).filter((w) => isWheel(w) && touches(box(w), box(c), 1.5));
+/** Wheels in all four corners: front and back, left and right of the chassis centre. */
+function fourCorners(ws: Shape[], c: Shape) {
+  const cb = box(c);
+  const q = new Set(ws.map((w) => {
+    const wb = box(w);
+    return `${wb.cx > cb.cx ? 'R' : 'L'}${wb.cz > cb.cz ? 'F' : 'B'}`;
+  }));
+  return q.size === 4;
+}
+
+const CAR: Tutorial = {
+  id: 'sb-car',
+  title: 'Car on a racetrack',
+  blurb: 'Build a car from a flat chassis and four wheels, then press Simulate: drive it with W A S D, jump it over a ramp, and watch it from the top, front and side.',
+  level: 'In between',
+  minutes: 15,
+  skills: ['Turning shapes 90°', 'Placing parts at the corners', 'Assembly', 'Simulation and 2D views'],
+  steps: [
+    {
+      text: 'Add the chassis: a flat box about 80 mm long, 40 mm wide and 6 mm thick, lifted 9 mm off the grid.',
+      hint: 'Add a Box and set W 80, D 40, H 6 and Lift 9. The gap underneath is where the wheels go.',
+      done: (d) => !!chassis(d),
+    },
+    {
+      text: 'Add a wheel: a cylinder 24 mm across, turned 90° so it stands on its edge, touching the side of the chassis.',
+      hint: 'Add a Cylinder, set W 24, D 24, H 8, then Turn X 90. Move it so its flat side touches the side of the chassis, near a corner.',
+      done: (d) => {
+        const c = chassis(d);
+        return !!c && wheelsOn(d, c).length >= 1;
+      },
+    },
+    {
+      text: 'Give it four wheels, one at each corner: front and back, on both sides.',
+      hint: 'Pick the wheel and press Duplicate three times, then move each copy to a corner. Use the arrow keys to nudge (Shift+arrow = 10 mm).',
+      done: (d) => {
+        const c = chassis(d);
+        return !!c && fourCorners(wheelsOn(d, c), c);
+      },
+    },
+    {
+      text: 'Make the wheels touch the ground and all be the same size.',
+      hint: 'Each wheel needs Lift 0 and the same W and D (24). Then the car stands flat on all four.',
+      done: (d) => {
+        const c = chassis(d);
+        const ws = c ? wheelsOn(d, c) : [];
+        return ws.length >= 4 && ws.every((w) => box(w).y0 <= 1.5 && near(w.size.x, ws[0]!.size.x, 1));
+      },
+    },
+    {
+      text: 'Add a cabin on top of the chassis.',
+      hint: 'Add a Box (W 36, D 32, H 16) and set its Lift to the top of the chassis (15).',
+      done: (d) => {
+        const c = chassis(d);
+        return !!c && of(d, ['box', 'roof', 'halfsphere', 'wedge']).some((b) => b !== c && box(b).y0 >= box(c).y1 - 1 && box(b).y0 <= box(c).y1 + 1.5 && touches(box(b), box(c), 1));
+      },
+    },
+    {
+      text: 'Select the whole car and press Assemble, so its parts move together. Then press ▶ Simulate and drive it!',
+      hint: 'Drag a box round the whole car and press Assemble (next to Group). Group would melt it into one solid where the wheels cannot turn; Assemble keeps the wheels turning. In Simulate drive with W A S D, add a Ramp, and press 4 views to see it from the top, front and side.',
+      done: (d) => d.shapes.some((g) => g.kind === 'group' && g.assembly === true && fourCorners((g.children ?? []).filter(isWheel), (g.children ?? []).find((c) => c.kind === 'box' && c.size.y <= 12) ?? g)),
+    },
+  ],
+  stages: () => {
+    const base = shape('box', { id: 'car-chassis', size: { x: 80, y: 6, z: 40 }, pos: { x: 0, y: 9, z: 0 }, color: RED });
+    const wheel = (id: string, x: number, z: number) => shape('cylinder', { id, size: { x: 24, y: 8, z: 24 }, rot: { x: 90, y: 0, z: 0 }, pos: { x, y: 8, z }, color: BLACK });
+    const w1 = wheel('car-w1', 26, 24);
+    const ws = [w1, wheel('car-w2', -26, 24), wheel('car-w3', 26, -24), wheel('car-w4', -26, -24)];
+    const cabin = shape('box', { id: 'car-cabin', size: { x: 36, y: 16, z: 32 }, pos: { x: -6, y: 15, z: 0 }, color: BLUE });
+    const s1 = [base];
+    const s2 = [base, w1];
+    const s3 = [base, ...ws];
+    const s4 = s3;
+    const s5 = [...s3, cabin];
+    const car = assemble(clone(s5));
+    return [s1, s2, s3, s4, s5, car ? [{ ...car, id: 'car-assembly' }] : s5].map(clone);
+  },
+};
+
+/* ───────── practice models for Simulate ───────── */
+const YELLOW = '#f7d23e';
+const GREEN = '#5bba47';
+const PINK = '#ee6fa8';
+/** A wheel: `d` across, `w` wide, turned to roll along X, standing on the floor at (x, z). */
+const wheelAt = (id: string, x: number, z: number, d: number, w: number, color = BLACK) =>
+  shape('cylinder', { id, size: { x: d, y: w, z: d }, rot: { x: 90, y: 0, z: 0 }, pos: { x, y: d / 2 - w / 2, z }, color });
+const assembled = (id: string, list: Shape[]) => {
+  const g = assemble(clone(list));
+  return g ? [{ ...g, id }] : list;
+};
+/** Top-level assemblies whose parts include at least `n` wheels. */
+const assemblyWith = (d: ShapeDoc, n: number, also: (k: Shape[]) => boolean = () => true) =>
+  d.shapes.some((g) => g.kind === 'group' && g.assembly === true && (g.children ?? []).filter(isWheel).length >= n && also(g.children ?? []));
+/** Loose parts: shapes that are not inside any group. */
+const looseOf = (d: ShapeDoc, kinds: ShapeKind[]) => d.shapes.filter((s) => kinds.includes(s.kind) && !s.hole);
+/** Which side of a body a part is on, across its long axis (+1 / −1). */
+function sideOf(part: Shape, body: Shape) {
+  const pb = box(part);
+  const bb = box(body);
+  const alongX = bb.x1 - bb.x0 >= bb.z1 - bb.z0;
+  return alongX ? Math.sign(pb.cz - bb.cz) : Math.sign(pb.cx - bb.cx);
+}
+
+/* rover: six wheels, a mast with an antenna */
+const roverChassis = (d: ShapeDoc) => of(d, 'box').filter((b) => b.size.y <= 12 && Math.max(b.size.x, b.size.z) >= 95 && Math.min(b.size.x, b.size.z) >= 35 && box(b).y0 >= 3).sort((a, b) => b.size.x * b.size.z - a.size.x * a.size.z)[0];
+const mastOn = (d: ShapeDoc, c: Shape) => of(d, 'cylinder').find((m) => !turned90(m) && m.size.y >= 30 && sitsOn(m, c, 0.35, 999) && touches(box(m), box(c), 1));
+const ROVER: Tutorial = {
+  id: 'sb-rover',
+  title: 'Practice: six-wheel rover',
+  blurb: 'Build a Mars-rover style machine with six wheels and an antenna mast, assemble it, then drive it over bumps in Simulate.',
+  level: 'Practice · Simulate',
+  minutes: 15,
+  skills: ['Even spacing with Duplicate', 'Assembly', 'Driving over obstacles'],
+  steps: [
+    {
+      text: 'Add a long flat chassis: a box about 110 mm long, 50 mm wide and 8 mm thick, lifted 10 mm off the grid.',
+      hint: 'Add a Box and set W 110, D 50, H 8 and Lift 10.',
+      done: (d) => !!roverChassis(d),
+    },
+    {
+      text: 'Give it six wheels, three down each side, touching the chassis.',
+      hint: 'Make one wheel (Cylinder W 26, D 26, H 10, Turn X 90) against a side of the chassis, then Duplicate it. Space them evenly: front, middle and back on each side.',
+      done: (d) => {
+        const c = roverChassis(d);
+        if (!c) return false;
+        const ws = wheelsOn(d, c);
+        return ws.filter((w) => sideOf(w, c) > 0).length >= 3 && ws.filter((w) => sideOf(w, c) < 0).length >= 3;
+      },
+    },
+    {
+      text: 'Put all six wheels on the ground, all the same size.',
+      hint: 'Each wheel needs Lift 0 and the same W and D (26).',
+      done: (d) => {
+        const c = roverChassis(d);
+        const ws = c ? wheelsOn(d, c) : [];
+        return ws.length >= 6 && ws.every((w) => box(w).y0 <= 1.5 && near(w.size.x, ws[0]!.size.x, 1));
+      },
+    },
+    {
+      text: 'Add a mast: a thin cylinder standing up on the chassis, at least 30 mm tall.',
+      hint: 'Add a Cylinder (W 6, D 6, H 40) and set its Lift to the top of the chassis (18).',
+      done: (d) => {
+        const c = roverChassis(d);
+        return !!c && !!mastOn(d, c);
+      },
+    },
+    {
+      text: 'Put an antenna dish on top of the mast.',
+      hint: 'Add a Cone (or a Dome) about 20 mm across and set its Lift to the top of the mast (58).',
+      done: (d) => {
+        const c = roverChassis(d);
+        const m = c && mastOn(d, c);
+        return !!m && of(d, ['cone', 'halfsphere', 'sphere']).some((t) => sitsOn(t, m, 0.4, 6));
+      },
+    },
+    {
+      text: 'Select the whole rover and press Assemble. Then Simulate: add a Bump and drive over it!',
+      hint: 'Drag a box round everything and press Assemble. In Simulate, press + Bump and drive with W.',
+      done: (d) => assemblyWith(d, 6),
+    },
+  ],
+  stages: () => {
+    const c = shape('box', { id: 'rv-chassis', size: { x: 110, y: 8, z: 50 }, pos: { x: 0, y: 10, z: 0 }, color: WHITE });
+    const ws = [-40, 0, 40].flatMap((x, i) => [wheelAt(`rv-w${i}a`, x, 31, 26, 10, GREY), wheelAt(`rv-w${i}b`, x, -31, 26, 10, GREY)]);
+    const mast = shape('cylinder', { id: 'rv-mast', size: { x: 6, y: 40, z: 6 }, pos: { x: -32, y: 18, z: 0 }, color: GREY });
+    const dish = shape('cone', { id: 'rv-dish', size: { x: 20, y: 10, z: 20 }, pos: { x: -32, y: 58, z: 0 }, color: ORANGE });
+    const s1 = [c];
+    const s2 = [c, ...ws];
+    const s4 = [...s2, mast];
+    const s5 = [...s4, dish];
+    return [s1, s2, s2, s4, s5, assembled('rv-assembly', s5)].map(clone);
+  },
+};
+
+/* bulldozer: four wheels, a blade, and loose blocks to push */
+const dozerBody = (d: ShapeDoc) => of(d, 'box').filter((b) => Math.max(b.size.x, b.size.z) >= 45 && b.size.y >= 15 && box(b).y0 >= 4).sort((a, b) => b.size.x * b.size.y * b.size.z - a.size.x * a.size.y * a.size.z)[0];
+function bladeOn(d: ShapeDoc, b: Shape) {
+  return of(d, 'box').find((p) => {
+    if (p === b) return false;
+    const thin = Math.min(p.size.x, p.size.z);
+    const wide = Math.max(p.size.x, p.size.z);
+    return thin <= 8 && wide >= 35 && p.size.y >= 15 && box(p).y0 <= 4 && touches(box(p), box(b), 1);
+  });
+}
+const DOZER: Tutorial = {
+  id: 'sb-dozer',
+  title: 'Practice: bulldozer',
+  blurb: 'Build a bulldozer with a front blade, assemble it, then make a pile of loose blocks and push them over in Simulate.',
+  level: 'Practice · Simulate',
+  minutes: 15,
+  skills: ['Assembly vs loose parts', 'Pushing with physics', 'Stacking'],
+  steps: [
+    {
+      text: 'Add the body: a box about 60 mm long, 44 mm wide and 22 mm tall, lifted 8 mm off the grid.',
+      hint: 'Add a Box and set W 60, D 44, H 22 and Lift 8.',
+      done: (d) => !!dozerBody(d),
+    },
+    {
+      text: 'Add four wheels, one at each corner, touching the body.',
+      hint: 'A wheel is a Cylinder W 18, D 18, H 8, Turn X 90, Lift 0. Duplicate it and move a copy to each corner, against the body’s sides.',
+      done: (d) => {
+        const b = dozerBody(d);
+        return !!b && fourCorners(wheelsOn(d, b), b);
+      },
+    },
+    {
+      text: 'Add the blade: a thin, wide box standing at the front of the body, reaching down near the floor.',
+      hint: 'Add a Box W 5, D 60, H 22, Lift 1, and push it against the front of the body.',
+      done: (d) => {
+        const b = dozerBody(d);
+        return !!b && !!bladeOn(d, b);
+      },
+    },
+    {
+      text: 'Select the bulldozer (body, blade and wheels) and press Assemble.',
+      hint: 'Drag a box round just the bulldozer and press Assemble. The blocks in the next step must stay loose.',
+      done: (d) => assemblyWith(d, 4, (k) => k.some((p) => p.kind === 'box' && Math.min(p.size.x, p.size.z) <= 8 && p.size.y >= 15)),
+    },
+    {
+      text: 'Make a pile of at least four loose blocks in front of it. Then Simulate and push them over!',
+      hint: 'Add Boxes of 20 × 20 × 20 a little way in front of the blade and stack a few. Don’t group them. In Simulate drive into them with W.',
+      done: (d) => looseOf(d, ['box']).filter((s) => Math.max(s.size.x, s.size.y, s.size.z) <= 35).length >= 4,
+    },
+  ],
+  stages: () => {
+    const body = shape('box', { id: 'dz-body', size: { x: 60, y: 22, z: 44 }, pos: { x: 0, y: 8, z: 0 }, color: YELLOW });
+    const ws = [wheelAt('dz-w1', 18, 27, 18, 8), wheelAt('dz-w2', -18, 27, 18, 8), wheelAt('dz-w3', 18, -27, 18, 8), wheelAt('dz-w4', -18, -27, 18, 8)];
+    const blade = shape('box', { id: 'dz-blade', size: { x: 5, y: 22, z: 60 }, pos: { x: 32.5, y: 1, z: 0 }, color: GREY });
+    const blocks = [
+      ...[-24, 0, 24].map((z, i) => shape('box', { id: `dz-b${i}`, size: { x: 20, y: 20, z: 20 }, pos: { x: 100, y: 0, z }, color: [RED, BLUE, GREEN][i]! })),
+      ...[-12, 12].map((z, i) => shape('box', { id: `dz-c${i}`, size: { x: 20, y: 20, z: 20 }, pos: { x: 100, y: 20, z }, color: [ORANGE, PINK][i]! })),
+    ];
+    const s1 = [body];
+    const s2 = [body, ...ws];
+    const s3 = [...s2, blade];
+    const s4 = assembled('dz-assembly', s3);
+    return [s1, s2, s3, s4, [...s4, ...blocks]].map(clone);
+  },
+};
+
+/* domino run: even spacing so each one hits the next */
+const isDomino = (s: Shape) => s.kind === 'box' && !s.hole && Math.min(s.size.x, s.size.z) <= 8 && s.size.y >= 25 && s.size.y >= 3 * Math.min(s.size.x, s.size.z) && box(s).y0 <= 1.5;
+/** The dominoes in a row (sorted along it), or null if they are not roughly in a straight line. */
+function dominoRow(d: ShapeDoc): Shape[] | null {
+  const ds = all(d).filter(isDomino);
+  if (ds.length < 2) return null;
+  const bs = ds.map(box);
+  const spreadX = Math.max(...bs.map((b) => b.cx)) - Math.min(...bs.map((b) => b.cx));
+  const spreadZ = Math.max(...bs.map((b) => b.cz)) - Math.min(...bs.map((b) => b.cz));
+  const alongX = spreadX >= spreadZ;
+  if ((alongX ? spreadZ : spreadX) > 15) return null;
+  return [...ds].sort((a, b) => (alongX ? box(a).cx - box(b).cx : box(a).cz - box(b).cz));
+}
+function evenlySpaced(row: Shape[]) {
+  for (let i = 1; i < row.length; i++) {
+    const a = box(row[i - 1]!);
+    const b = box(row[i]!);
+    const gap = Math.hypot(b.cx - a.cx, b.cz - a.cz);
+    const h = row[i - 1]!.size.y;
+    // close enough to hit the next one when it falls, far enough not to touch
+    if (gap < Math.min(row[i]!.size.x, row[i]!.size.z) + 2 || gap > h * 0.85) return false;
+  }
+  return true;
+}
+const DOMINOES: Tutorial = {
+  id: 'sb-dominoes',
+  title: 'Practice: domino run',
+  blurb: 'Stand a row of dominoes up with the right spacing, keep them loose, then tip the first one in Simulate and watch the chain.',
+  level: 'Practice · Simulate',
+  minutes: 10,
+  skills: ['Duplicate and spacing', 'Loose parts', 'Chain reactions'],
+  steps: [
+    {
+      text: 'Add a domino: a thin, tall box standing on the grid (about 5 mm thick, 38 mm tall and 20 mm wide).',
+      hint: 'Add a Box and set W 5, H 38, D 20. Its thin side faces the way the row will run.',
+      done: (d) => all(d).some(isDomino),
+    },
+    {
+      text: 'Make a straight row of at least 8 dominoes.',
+      hint: 'Pick the domino and press Duplicate, then move the copy along the row with the arrow keys. Keep them in one line.',
+      done: (d) => (dominoRow(d)?.length ?? 0) >= 8,
+    },
+    {
+      text: 'Space them evenly: closer than the domino is tall, but not touching.',
+      hint: 'About 20 mm apart works for 38 mm tall dominoes. If they are too far apart, one falls without reaching the next.',
+      done: (d) => {
+        const row = dominoRow(d);
+        return !!row && row.length >= 8 && evenlySpaced(row);
+      },
+    },
+    {
+      text: 'Keep every domino loose (not grouped). Then press Simulate, click the first one and press +X!',
+      hint: 'If you grouped them, pick the group and press Ungroup. Grouped or assembled dominoes would move as one block.',
+      done: (d) => d.shapes.filter(isDomino).length >= 8,
+    },
+  ],
+  stages: () => {
+    const row = Array.from({ length: 10 }, (_, i) => shape('box', { id: `dm-${i}`, size: { x: 5, y: 38, z: 20 }, pos: { x: i * 22, y: 0, z: 0 }, color: i % 2 ? WHITE : RED }));
+    const tooFar = row.map((s, i) => ({ ...s, pos: { ...s.pos, x: i * 40 } }));
+    return [[row[0]!], tooFar, row, row].map(clone);
+  },
+};
+
+/* ball run: a ramp, a ball at the top and targets at the bottom */
+const rampOf = (d: ShapeDoc) => of(d, 'wedge').filter((w) => w.size.y >= 40 && box(w).y0 <= 1.5).sort((a, b) => b.size.y - a.size.y)[0];
+function ballOnRamp(d: ShapeDoc, r: Shape) {
+  const rb = box(r);
+  return of(d, 'sphere').find((s) => s.size.x >= 14 && s.size.x <= 45 && touches(box(s), rb, 2) && box(s).y0 >= rb.y0 + (rb.y1 - rb.y0) * 0.45);
+}
+const BALLRUN: Tutorial = {
+  id: 'sb-ballrun',
+  title: 'Practice: ball run',
+  blurb: 'Build a ramp, put a ball at the top and stand targets at the bottom. In Simulate, gravity does the rest.',
+  level: 'Practice · Simulate',
+  minutes: 10,
+  skills: ['Slopes and gravity', 'Loose parts', 'Trying Moon gravity and slow motion'],
+  steps: [
+    {
+      text: 'Add a ramp: a wedge at least 40 mm tall, standing on the grid.',
+      hint: 'Add a Wedge and set W 180, H 60, D 60. The tall end is on the left.',
+      done: (d) => !!rampOf(d),
+    },
+    {
+      text: 'Put a ball near the top of the ramp, resting on the slope.',
+      hint: 'Add a Sphere about 22 mm across. Move it over the tall end of the ramp and lift it so it just sits on the slope (Lift about 58 near the top).',
+      done: (d) => {
+        const r = rampOf(d);
+        return !!r && !!ballOnRamp(d, r);
+      },
+    },
+    {
+      text: 'Stand at least three loose targets on the floor past the low end of the ramp. Then Simulate!',
+      hint: 'Add thin boxes (W 5, H 34, D 26) a little past the low end. In Simulate try Moon gravity and Slow ×¼ too.',
+      done: (d) => {
+        const r = rampOf(d);
+        if (!r) return false;
+        const rb = box(r);
+        return looseOf(d, ['box', 'cylinder']).filter((t) => {
+          const tb = box(t);
+          const out = tb.x0 > rb.x1 || tb.x1 < rb.x0 || tb.z0 > rb.z1 || tb.z1 < rb.z0;
+          const dist = Math.max(tb.x0 - rb.x1, rb.x0 - tb.x1, tb.z0 - rb.z1, rb.z0 - tb.z1);
+          return tb.y0 <= 1.5 && out && dist <= 120;
+        }).length >= 3;
+      },
+    },
+  ],
+  stages: () => {
+    const ramp = shape('wedge', { id: 'br-ramp', size: { x: 180, y: 60, z: 60 }, pos: { x: 0, y: 0, z: 0 }, color: ORANGE });
+    const ball = shape('sphere', { id: 'br-ball', size: { x: 22, y: 22, z: 22 }, pos: { x: -74, y: 58, z: 0 }, color: BLUE });
+    const targets = [0, 1, 2].map((i) => shape('box', { id: `br-t${i}`, size: { x: 5, y: 34, z: 26 }, pos: { x: 118 + i * 20, y: 0, z: 0 }, color: i % 2 ? WHITE : GREEN }));
+    return [[ramp], [ramp, ball], [ramp, ball, ...targets]].map(clone);
+  },
+};
+
+export const SANDBOX_TUTORIALS: Tutorial[] = [CAR, ROVER, DOZER, DOMINOES, BALLRUN, SNOWMAN, ROBOT, TABLE, MUG];

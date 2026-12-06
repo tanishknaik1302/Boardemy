@@ -79,6 +79,7 @@ export function sanitiseShape(raw: unknown, depth = 0): Shape | null {
     flip: { x: fl.x === true, y: fl.y === true, z: fl.z === true },
   };
   if (r.multicolor === true) shape.multicolor = true;
+  if (r.assembly === true && kind === 'group') shape.assembly = true;
   if (kind === 'group') {
     const kids = Array.isArray(r.children) ? r.children.map((c) => sanitiseShape(c, depth + 1)).filter((c): c is Shape => c !== null) : [];
     if (!kids.length) return null;

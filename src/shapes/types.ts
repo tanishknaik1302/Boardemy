@@ -33,6 +33,8 @@ export interface Shape {
   /** Group: world bounding box of the CSG result at grouping time. */
   base?: { min: Vec3; max: Vec3 };
   multicolor?: boolean;
+  /** Group made with Assemble (SANDBOX): its parts stay separate parts that move together in a simulation. */
+  assembly?: boolean;
 }
 
 export interface ShapeDoc { id: string; name: string; shapes: Shape[]; created: number; updated: number }

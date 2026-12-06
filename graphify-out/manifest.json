@@ -6,9 +6,9 @@
     "semantic_hash": "119e302f7f040bfcc1bf1d6e8c24ffdd"
   },
   "package.json": {
-    "mtime": 1795932344.9409382,
-    "seen": 1795932614.6554904,
-    "ast_hash": "b3e3f294403ae68cb2f0804df6ba18cb",
+    "mtime": 1796589643.1985142,
+    "seen": 1796590123.9976726,
+    "ast_hash": "aa4e0221597fab84d9811083c3745468",
     "semantic_hash": ""
   },
   "scripts/build-3d.mjs": {
@@ -240,9 +240,9 @@
     "semantic_hash": ""
   },
   "src/shapes/store.ts": {
-    "mtime": 1794862641.5269735,
-    "seen": 1794863561.111789,
-    "ast_hash": "48280b879da0e5907b7d7ae8d437f1d9",
+    "mtime": 1796591615.7796242,
+    "seen": 1796591943.957956,
+    "ast_hash": "e20e8ac788995f2a0aa94de0f7df13dd",
     "semantic_hash": ""
   },
   "src/shapes/thumbs.ts": {
@@ -252,10 +252,10 @@
     "semantic_hash": ""
   },
   "src/shapes/types.ts": {
-    "mtime": 1794291628.3137467,
-    "seen": 1794860225.5458426,
-    "ast_hash": "6ffe0224fb44356fca03010a6faecbc1",
-    "semantic_hash": "6ffe0224fb44356fca03010a6faecbc1"
+    "mtime": 1796591615.7796242,
+    "seen": 1796591943.957956,
+    "ast_hash": "cac339c0f0458f6782aba26edd20a023",
+    "semantic_hash": ""
   },
   "tsconfig.json": {
     "mtime": 1794268579.281155,
@@ -264,10 +264,10 @@
     "semantic_hash": "62a6eeb96b8341c3f81bca2aaa3c47c7"
   },
   "README.md": {
-    "mtime": 1794269820.9266155,
-    "seen": 1794860225.5458426,
-    "ast_hash": "86b9272da847a9505311189578331b73",
-    "semantic_hash": "86b9272da847a9505311189578331b73"
+    "mtime": 1796544217.5193546,
+    "seen": 1796589196.1323907,
+    "ast_hash": "8977a31e648d9e95bd1830a321e24b6e",
+    "semantic_hash": ""
   },
   ".claude/launch.json": {
     "mtime": 1794860475.8947327,
@@ -306,27 +306,87 @@
     "semantic_hash": ""
   },
   "src/sandbox/blocks.ts": {
-    "mtime": 1795933634.5163374,
-    "seen": 1795933717.2325277,
-    "ast_hash": "5a1b644c46249446882f6151f862d20a",
+    "mtime": 1796544292.5830195,
+    "seen": 1796589196.1323907,
+    "ast_hash": "15535f36800765f2cd7027a216ad9e2f",
     "semantic_hash": ""
   },
   "src/sandbox/main.ts": {
-    "mtime": 1795933608.6726406,
-    "seen": 1795933717.2325277,
-    "ast_hash": "e741470d4891646809182cc11a9ec73d",
+    "mtime": 1796591771.2863755,
+    "seen": 1796591943.957956,
+    "ast_hash": "6aca3622bbf35d7969a708b2bc7ee4dc",
     "semantic_hash": ""
   },
   "src/sandbox/tutorials.ts": {
-    "mtime": 1795933566.3439336,
-    "seen": 1795933717.2325277,
-    "ast_hash": "1e1165a12d3bc5f465f0943d1525f8cc",
+    "mtime": 1796593367.1412363,
+    "seen": 1796593475.2827206,
+    "ast_hash": "161474876f07a8717844a39099c46b40",
+    "semantic_hash": ""
+  },
+  "src/sandbox/simulate.ts": {
+    "mtime": 1796591860.957518,
+    "seen": 1796591943.957956,
+    "ast_hash": "8084fbb76821920841b0d008715ccf6e",
+    "semantic_hash": ""
+  },
+  "docs/sessions/2026-11-sandbox.md": {
+    "mtime": 1795936595.5923226,
+    "seen": 1796589196.1323907,
+    "ast_hash": "599e53acd458c91f48ca7b82d534eaf5",
+    "semantic_hash": ""
+  },
+  "docs/sessions/README.md": {
+    "mtime": 1795937190.499166,
+    "seen": 1796589196.1323907,
+    "ast_hash": "29137d7d68010e29b77b492089cb3b01",
+    "semantic_hash": ""
+  },
+  "docs/sessions/my-prompts.md": {
+    "mtime": 1795937198.8943174,
+    "seen": 1796589196.1323907,
+    "ast_hash": "bfc06c8e42ac4811a5200bd0fb38a939",
+    "semantic_hash": ""
+  },
+  "src/sandbox/README.md": {
+    "mtime": 1795935938.6941507,
+    "seen": 1796589196.1323907,
+    "ast_hash": "e9628289357bb4c4e7113293425fcc66",
+    "semantic_hash": ""
+  },
+  "docs/images/circuit-lesson.jpg": {
+    "mtime": 1796544158.6389308,
+    "seen": 1796589196.1323907,
+    "ast_hash": "796cf47ad63d793ccb91e4e415b2fcd0",
+    "semantic_hash": ""
+  },
+  "docs/images/home.jpg": {
+    "mtime": 1796544127.248819,
+    "seen": 1796589196.1323907,
+    "ast_hash": "95e25d5314fe58531f9435de14a73b9a",
+    "semantic_hash": ""
+  },
+  "docs/images/sandbox-blocks.jpg": {
+    "mtime": 1796544190.9184685,
+    "seen": 1796589196.1323907,
+    "ast_hash": "fd1cb882ef163eabca79e0a29f854000",
+    "semantic_hash": ""
+  },
+  "docs/images/tutorial-rocket.jpg": {
+    "mtime": 1796544140.0118477,
+    "seen": 1796589196.1323907,
+    "ast_hash": "b5dc75e6a05216af1f0413c68588a8a0",
+    "semantic_hash": ""
+  },
+  "src/sandbox/examples.ts": {
+    "mtime": 1796591745.165618,
+    "seen": 1796591943.957956,
+    "ast_hash": "7dd4d3fdc1afad2ce719e7da3a3dda2e",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1795932345.002664,
-    "seen": 1795932614.6554904,
-    "ast_hash": "56cc0aa98b6916945dd26aa3ac19a3b8",
+    "mtime": 1796589643.2396019,
+    "seen": 1796590123.9976726,
+    "ast_hash": "3ad11073370999f4e1cdb2fd37915ce7",
     "semantic_hash": ""
   }
 }

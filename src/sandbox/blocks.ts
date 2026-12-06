@@ -272,6 +272,27 @@ export const EXAMPLES: { name: string; make: () => object }[] = [
     }))),
   },
   {
+    // A push-pull stick: a V notch at the top end (puller) and a slot at the bottom end (pusher).
+    name: 'Push-pull tool',
+    // Pusher end: a 10 mm block flush under the 72 mm body, with a stepped groove running front to back.
+    // Each step fits one USB plug (plug size + a little room): USB-A 12.4 x 4.7 at the opening,
+    // USB-C 8.6 x 2.6 above it, micro-USB 7.2 x 2 deepest in.
+    // Puller end: a flat-bottomed V (15.5 mm wide at the top, 4.7 mm at the bottom, 26 mm deep),
+    // cut by a box plus two upside-down roofs, one each side.
+    make: () => program([], chain(
+      add('box', C.blue, [20, 10, 10]),
+      add('box', C.blue, [20, 10, 72], [0, 0, 10]),
+      add('box', C.blue, [12.4, 12, 5.7], [0, 0, -1], true),
+      add('box', C.blue, [8.6, 12, 7.3], [0, 0, 0], true),
+      add('box', C.blue, [7.2, 12, 9.3], [0, 0, 0], true),
+      add('box', C.blue, [4.7, 12, 28], [0, 0, 56], true),
+      add('roof', C.blue, [11.63, 12, 28], [-2.35, 0, 56], true),
+      turn('z', 180),
+      add('roof', C.blue, [11.63, 12, 28], [2.35, 0, 56], true),
+      turn('z', 180),
+      group)),
+  },
+  {
     name: 'Forest (my own block)',
     make: () => program(['x', 'y'],
       {
